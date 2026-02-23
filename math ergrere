@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Math Note - Assassin's List</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #050505;
+            color: #e0e0e0;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Creepy background flicker */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 20%, #000000 80%);
+            animation: flicker 0.15s infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            50% { opacity: 1; }
+            100% { opacity: 0.95; }
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: #990000;
+            text-shadow: 0 0 15px #ff0000;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-style: italic;
+            color: #888;
+            margin-bottom: 30px;
+            font-family: 'IM Fell English SC', serif;
+        }
+
+        .note-container {
+            position: relative;
+            width: 350px;
+            height: 600px;
+            background-color: #1a1a1a;
+            border-top: 20px solid #2b2b2b;
+            border-bottom: 20px solid #2b2b2b;
+            box-shadow: 0 0 50px rgba(0,0,0,0.9), inset 0 0 20px rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 2px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        /* Lined paper effect */
+        .note-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 40px;
+            height: 100%;
+            width: 1px;
+            background-color: #ff3333;
+            opacity: 0.5;
+        }
+
+        .note-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                transparent,
+                transparent 29px,
+                #333 30px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* The Target Header */
+        .target-header {
+            font-family: 'IM Fell English SC', serif;
+            font-size: 1.5rem;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px #fff;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .target-name {
+            font-family: 'Cinzel', serif;
+            color: #ff0000;
+            display: block;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        #death-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Assassin Names Styling */
+        .assassin-name {
+            font-family: 'IM Fell English SC', serif;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #dcdcdc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0; /* Start hidden for animation */
+            animation: writeIn 0.5s forwards;
+        }
+
+        .assassin-name span.name {
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .assassin-name span.status {
+            font-size: 0.8rem;
+            color: #ff0000;
+            text-transform: uppercase;
+        }
+
+        /* Animation for names appearing */
+        .assassin-name:nth-child(1) { animation-delay: 0.2s; }
+        .assassin-name:nth-child(2) { animation-delay: 0.5s; }
+        .assassin-name:nth-child(3) { animation-delay: 0.8s; }
+        .assassin-name:nth-child(4) { animation-delay: 1.1s; }
+        .assassin-name:nth-child(5) { animation-delay: 1.4s; }
+
+        @keyframes writeIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .warning-message {
+            margin-top: 30px;
+            font-family: 'IM Fell English SC', serif;
+            font-size: 1.1rem;
+            color: #ff9999;
+            text-align: center;
+            border-top: 1px dashed #ff0000;
+            padding-top: 15px;
+            position: relative;
+            z-index: 2;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { color: #ff9999; }
+            50% { color: #ff0000; text-shadow: 0 0 8px #ff0000; }
+            100% { color: #ff9999; }
+        }
+
+        /* Input area */
+        .input-section {
+            margin-top: 40px;
+            border-top: 1px solid #333;
+            padding-top: 20px;
+            z-index: 2;
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #444;
+            color: #fff;
+            font-size: 1.2rem;
+            padding: 10px 0;
+            outline: none;
+            font-family: 'IM Fell English SC', serif;
+        }
+
+        input::placeholder {
+            color: #555;
+        }
+
+        /* Floating Apple */
+        .apple {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            animation: float 3s ease-in-out infinite;
+            z-index: 100;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Scrollbar styling */
+        .note-container::-webkit-scrollbar {
+            width: 5px;
+        }
+        .note-container::-webkit-scrollbar-thumb {
+            background: #ff0000;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="apple" title="Juicy..." onclick="eatApple()">🍎</div>
+    
+    <h1>The Math Note</h1>
+    <div class="subtitle">A textbook of nightmares</div>
+
+    <div class="note-container">
+        
+        <div class="target-header">
+            TARGET ACQUIRED:<br>
+            <span class="target-name">HARI NATH THAKUR</span>
+        </div>
+
+        <ul id="death-list">
+            <!-- The List of Assassins -->
+            <li class="assassin-name">
+                <span class="name">TRIGO</span>
+                <span class="status">STALKING</span>
+            </li>
+            <li class="assassin-name">
+                <span class="name">LIMITS & DERIVATIVE</span>
+                <span class="status">AIMING</span>
+            </li>
+            <li class="assassin-name">
+                <span class="name">STRAIGHTLINE</span>
+                <span class="status">LOCKED ON</span>
+            </li>
+            <li class="assassin-name">
+                <span class="name">P&C</span>
+                <span class="status">RELOADING</span>
+            </li>
+            <li class="assassin-name">
+                <span class="name">CONICSECTIONS</span>
+                <span class="status">SILENCED</span>
+            </li>
+        </ul>
+
+        <div class="warning-message">
+            ...AND ALL OTHER ARE READY TO KILL YOU ALL.
+        </div>
+
+        <div class="input-section">
+            <input type="text" id="math-input" placeholder="Add another threat...">
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('math-input');
+        const list = document.getElementById('death-list');
+
+        // Sound effect for writing
+        function playSound() {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(100, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+
+            oscillator.start(audioCtx.currentTime);
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        // Adding new threats
+        input.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && input.value.trim() !== '') {
+                const topic = input.value.trim();
+                const li = document.createElement('li');
+                
+                li.className = 'assassin-name';
+                li.style.animation = 'none'; // Reset animation for new items
+                li.style.opacity = '0';
+                
+                // Force reflow
+                void li.offsetWidth; 
+
+                li.style.animation = 'writeIn 0.5s forwards';
+                
+                const statuses = ["ACTIVE", "HOSTILE", "DANGER", "CRITICAL"];
+                const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+
+                li.innerHTML = `<span class="name">${topic.toUpperCase()}</span> <span class="status">${randomStatus}</span>`;
+                
+                // Insert before the warning message (last child of list is fine, or append)
+                list.appendChild(li);
+                
+                input.value = '';
+                playSound();
+            }
+        });
+
+        function eatApple() {
+            const apple = document.querySelector('.apple');
+            apple.style.transform = 'scale(0)';
+            setTimeout(() => {
+                apple.style.display = 'none';
+                alert("Hyuk, hyuk! Math is a killer, isn't it?");
+            }, 300);
+        }
+    </script>
+</body>
+</html>
